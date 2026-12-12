@@ -3,7 +3,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
+    QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
     QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
@@ -196,8 +196,20 @@ class Window(QWidget):
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setAlignment(Qt.AlignCenter)
-        self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        self.output = None
+        self.open_pdf = QPushButton("Abrir PDF")
+        self.open_pdf.setCursor(Qt.PointingHandCursor)
+        self.open_pdf.setStyleSheet("""
+            QPushButton {background:#dcf6e9; color:#086344; border-radius:8px;
+                         padding:7px 14px; font-size:14px; font-weight:600}
+            QPushButton:hover, QPushButton:focus {background:#bcedd6}
+        """)
+        self.open_pdf.clicked.connect(self.open_result)
+        feedback = QHBoxLayout()
+        feedback.setAlignment(Qt.AlignCenter)
+        feedback.addWidget(self.status)
+        feedback.addWidget(self.open_pdf)
+        layout.addLayout(feedback)
         self.bar = QProgressBar()
         self.bar.setFixedHeight(6)
         self.bar.setTextVisible(False)
@@ -212,6 +224,10 @@ class Window(QWidget):
         self.validate()
 
     def message(self, text, error=False):
+        self.output = None
+        self.open_pdf.hide()
+        self.status.setToolTip("")
+        self.status.setWordWrap(error)
         self.status.setStyleSheet("color:#b32929" if error else "color:#56637b")
         self.status.setText(text)
 
@@ -223,8 +239,7 @@ class Window(QWidget):
         if mismatch:
             self.message("Los PDF deben tener el mismo número de páginas.", True)
         elif ready:
-            first = b.pages if self.reverse.isChecked() else 1
-            self.message(f"{2 * a.pages} páginas en total · El PDF empezará por A1 y B{first}.")
+            self.message(f"{2 * a.pages} páginas en total")
         else:
             self.message("El resultado se guardará en la carpeta de la cara A.")
 
@@ -271,7 +286,8 @@ class Window(QWidget):
         self.setEnabled(True)
         if not task.error:
             self.done(task.result)
-        self.validate()
+        if self.output is None:
+            self.validate()
         if task.error:
             self.message(task.error, True)
 
@@ -283,16 +299,13 @@ class Window(QWidget):
 
     def success(self, result):
         path, pages = result
-        dialog = QMessageBox(QMessageBox.Information, "DoubleSided",
-                             f"PDF creado correctamente · {pages} páginas", parent=self)
-        dialog.setTextFormat(Qt.PlainText)
-        dialog.setInformativeText(f"Guardado en\n{path}")
-        pdf = dialog.addButton("Abrir PDF", QMessageBox.ActionRole)
-        folder = dialog.addButton("Abrir carpeta", QMessageBox.ActionRole)
-        dialog.addButton("Aceptar", QMessageBox.AcceptRole)
-        dialog.exec()
-        clicked = dialog.clickedButton()
-        if clicked in (pdf, folder):
-            target = path if clicked == pdf else path.parent
-            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(target))):
-                QMessageBox.warning(self, "DoubleSided", f"No se pudo abrir {target}")
+        self.output = path
+        self.status.setStyleSheet("color:#08754e; font-weight:600")
+        self.status.setText(f"Terminado · {pages} páginas")
+        self.status.setToolTip(str(path))
+        self.open_pdf.setToolTip(str(path))
+        self.open_pdf.show()
+
+    def open_result(self):
+        if self.output and not QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output))):
+            self.message(f"No se pudo abrir {self.output}", True)
