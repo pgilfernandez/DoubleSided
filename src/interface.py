@@ -143,7 +143,7 @@ class Window(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("DoubleSided")
-        self.resize(690, 540)
+        self.resize(690, 490)
         self.task = None
         self.setObjectName("window")
         self.setStyleSheet("""
@@ -193,8 +193,9 @@ class Window(QWidget):
             option.setCursor(Qt.PointingHandCursor)
             option.toggled.connect(self.validate)
             options.addWidget(option)
-        layout.addLayout(options)
-        layout.setAlignment(options, Qt.AlignHCenter)
+        self.b.layout().addLayout(options)
+        self.b.layout().setAlignment(options, Qt.AlignHCenter)
+        self.a.layout().addSpacing(66)
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setAlignment(Qt.AlignCenter)
