@@ -150,6 +150,31 @@ class MergeTests(unittest.TestCase):
                     self.assertEqual(len(edge) == 1, bool(path))
                 self.assertNotEqual(*backgrounds)
 
+    def test_theme_and_width(self):
+        window = Window()
+        self.addCleanup(window.close)
+        window.show()
+        for scheme in (Qt.ColorScheme.Light, Qt.ColorScheme.Dark):
+            window.apply_theme(scheme)
+            app.processEvents()
+            self.assertEqual(window.button.width(), window.width() - 2 * window.layout().contentsMargins().left())
+            for zone in (window.a, window.b):
+                image = zone.grab().toImage()
+                scale = image.devicePixelRatio()
+                # The first three logical pixels contain the alternating border.
+                for y in range(4):
+                    colors = {image.pixel(int(x * scale), int(y * scale)) for x in range(50, 180)}
+                    self.assertEqual(len(colors) > 1, y < 3)
+
+    @patch("artwork.reduced_motion", return_value=True)
+    def test_reduced_motion(self, _):
+        window = Window()
+        self.addCleanup(window.close)
+        window.interleave.run()
+        self.assertTrue(window.interleave.isHidden())
+        window.a.stack.pose(2)
+        self.assertEqual(window.a.stack.lift, 0)
+
     def test_languages(self):
         for tag in ("es-MX", "en_US", "pt-BR", "ar-EG", "zh-Hans-CN", "hi-IN", "bn-BD", "fr-CA", "de-DE"):
             language = i18n.language_for(tag)
