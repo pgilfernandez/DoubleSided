@@ -193,7 +193,15 @@ class MergeTests(unittest.TestCase):
         self.assertTrue(window.button.isEnabled())
         self.assertTrue(window.reverse.isChecked())
         self.assertFalse(window.rotate_b.isChecked())
-        window.rotate_b.click()
+        with patch("interface.QFileDialog.getOpenFileName", return_value=("", "")) as browse:
+            for switch in (window.reverse, window.rotate_b):
+                self.assertIs(switch.parentWidget(), window.b)
+                QTest.mouseClick(switch, Qt.LeftButton, pos=QPoint(12, 14))
+                if switch is window.reverse:
+                    self.assertFalse(switch.isChecked())
+                    QTest.keyClick(switch, Qt.Key_Space)
+            browse.assert_not_called()
+        self.assertTrue(window.rotate_b.isChecked())
         self.assertEqual(window.status.text(), "6 páginas en total")
         self.assertFalse(window.open_pdf.isVisible())
         window.button.click()

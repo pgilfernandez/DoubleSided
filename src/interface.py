@@ -3,7 +3,7 @@ from pathlib import Path
 from i18n import tr
 
 from PySide6.QtCore import Qt, QThread, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QIcon
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPen
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
     QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
@@ -33,6 +33,35 @@ class Task(QThread):
             self.error = tr("file_error", exc.strerror)
         except Exception:
             self.error = tr("failed")
+
+
+class Switch(QCheckBox):
+    def __init__(self, label):
+        super().__init__(label)
+        self.setStyleSheet("""
+            QCheckBox {spacing:10px; padding:3px; background:transparent}
+            QCheckBox::indicator {width:38px; height:22px; background:transparent; border:none}
+        """)
+        self.setMinimumHeight(30)
+
+    def hitButton(self, pos):
+        return self.rect().contains(pos)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.translate(self.width() - 41 if self.isRightToLeft() else 3,
+                          (self.height() - 22) // 2)
+        color = QColor("#b32468" if self.isChecked() else "#8793a7")
+        if self.hasFocus():
+            painter.setPen(QPen(QColor("#192749"), 1))
+            painter.drawRoundedRect(-2, -2, 42, 26, 13, 13)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(color.darker(115) if self.underMouse() else color)
+        painter.drawRoundedRect(0, 0, 38, 22, 11, 11)
+        painter.setBrush(Qt.white)
+        painter.drawEllipse(19 if self.isChecked() != self.isRightToLeft() else 3, 3, 16, 16)
 
 
 class DropZone(QPushButton):
@@ -184,9 +213,9 @@ class Window(QWidget):
             row.addWidget(zone, 1)
             zone.selected.connect(lambda path, z=zone: self.choose(z, path))
         layout.addLayout(row, 1)
-        self.reverse = QCheckBox(tr("reverse"))
+        self.reverse = Switch(tr("reverse"))
         self.reverse.setChecked(True)
-        self.rotate_b = QCheckBox(tr("rotate"))
+        self.rotate_b = Switch(tr("rotate"))
         options = QVBoxLayout()
         options.setSpacing(6)
         for option in (self.reverse, self.rotate_b):
@@ -195,7 +224,7 @@ class Window(QWidget):
             options.addWidget(option)
         self.b.layout().addLayout(options)
         self.b.layout().setAlignment(options, Qt.AlignHCenter)
-        self.a.layout().addSpacing(66)
+        self.a.layout().addSpacing(options.sizeHint().height() + self.b.layout().spacing())
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setAlignment(Qt.AlignCenter)
