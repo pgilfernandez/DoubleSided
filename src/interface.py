@@ -39,7 +39,7 @@ class Switch(QCheckBox):
     def __init__(self, label):
         super().__init__(label)
         self.setStyleSheet("""
-            QCheckBox {spacing:10px; padding:3px; background:transparent}
+            QCheckBox {spacing:10px; padding:3px; background:transparent; color:#b32468}
             QCheckBox::indicator {width:38px; height:22px; background:transparent; border:none}
         """)
         self.setMinimumHeight(30)
