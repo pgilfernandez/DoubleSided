@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from artwork import Stack, Interleave, animate, reduced_motion
 from i18n import tr
 
 from PySide6.QtCore import Qt, QThread, QUrl, Signal
@@ -80,6 +81,8 @@ class DropZone(QPushButton):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(6)
         layout.addStretch()
+        self.stack = Stack(side)
+        layout.addWidget(self.stack, 0, Qt.AlignCenter)
         title = QLabel(tr("side", side))
         title.setObjectName("side")
         layout.addWidget(title, 0, Qt.AlignCenter)
@@ -101,6 +104,14 @@ class DropZone(QPushButton):
         self.clear.clicked.connect(lambda: self.selected.emit(None))
         self.clicked.connect(self.browse)
         self.set_file(None, 0)
+
+    def enterEvent(self, event):
+        super().enterEvent(event)
+        self.stack.pose(1)
+
+    def leaveEvent(self, event):
+        super().leaveEvent(event)
+        self.stack.pose(0)
 
     def browse(self):
         name, _ = QFileDialog.getOpenFileName(self, tr("side", self.side), "", "PDF (*.pdf *.PDF)")
@@ -136,6 +147,8 @@ class DropZone(QPushButton):
         self.set_state("keyFocus", False)
 
     def set_state(self, name, value):
+        if name == "over":
+            self.stack.pose(2 if value else 0)
         self.setProperty(name, value)
         self.style().unpolish(self)
         self.style().polish(self)
@@ -218,6 +231,7 @@ class Window(QWidget):
         self.button.setMinimumHeight(56)
         self.button.clicked.connect(self.join)
         layout.addWidget(self.button)
+        self.interleave = Interleave(self)
         self.hints = QApplication.styleHints()
         self.hints.colorSchemeChanged.connect(self.apply_theme)
         self.apply_theme(self.hints.colorScheme())
@@ -308,6 +322,7 @@ class Window(QWidget):
     def join(self):
         a, b, reverse = self.a.path, self.b.path, self.reverse.isChecked()
         rotate_b = self.rotate_b.isChecked()
+        self.interleave.run()
         self.start(lambda progress: merge(a, b, reverse, progress, rotate_b=rotate_b),
                    self.success, tr("merging"))
 
@@ -330,6 +345,7 @@ class Window(QWidget):
 
     def finish(self):
         task, self.task = self.task, None
+        self.interleave.stop()
         self.bar.hide()
         self.setEnabled(True)
         if not task.error:
