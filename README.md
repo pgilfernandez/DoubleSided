@@ -4,7 +4,7 @@ Aplicación de escritorio para intercalar las dos pasadas de un escáner de una 
 
 ## Idioma
 
-Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema. Admite español, inglés, chino simplificado, hindi, árabe, francés, bengalí y portugués, incluidas las variantes regionales. Para otros idiomas utiliza el inglés. El sufijo del archivo sigue el idioma de la interfaz. Por ejemplo, se usa `_unido` en español, `_merged` en inglés y `_fusionné` en francés.
+Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema. Admite español, inglés, chino simplificado, hindi, árabe, francés, bengalí, italiano y portugués, incluidas las variantes regionales. Para otros idiomas utiliza el inglés. El sufijo del archivo sigue el idioma de la interfaz. Por ejemplo, se usa `_unido` en español, `_merged` en inglés y `_fusionné` en francés.
 
 ## Uso
 

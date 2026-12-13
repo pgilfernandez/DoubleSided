@@ -210,7 +210,7 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(window.a.stack.lift, 0)
 
     def test_languages(self):
-        for tag in ("es-MX", "en_US", "pt-BR", "ar-EG", "zh-Hans-CN", "hi-IN", "bn-BD", "fr-CA", "de-DE"):
+        for tag in ("es-MX", "en_US", "pt-BR", "pt-PT", "it-IT", "it-CH", "ar-EG", "zh-Hans-CN", "hi-IN", "bn-BD", "fr-CA", "de-DE"):
             language = i18n.language_for(tag)
             self.assertEqual(language, "en" if tag == "de-DE" else tag[:2])
             with patch.object(i18n, "LANGUAGE", language):

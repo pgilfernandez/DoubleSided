@@ -249,6 +249,37 @@ MESSAGES = {
         "missing": "Ficheiro não encontrado. Selecione-o novamente.",
         "file_error": "Erro de ficheiro. {0}",
         "failed": "Não foi possível processar o PDF. Verifique se abre corretamente."
+    },
+    "it": {
+        "merged_suffix": "unito",
+        "side": "Lato {0}",
+        "remove": "Rimuovi lato {0}",
+        "select": "Seleziona lato {0}",
+        "single": "1 pagina",
+        "pages": "{0} pagine",
+        "click": "o fai clic per sceglierlo",
+        "drop": "Trascina un PDF qui",
+        "subtitle": "Unisci fronte e retro in un unico PDF",
+        "reverse": "Inverti ordine",
+        "rotate": "Ruota di 180°",
+        "open": "Apri PDF",
+        "merge": "Unisci",
+        "total": "{0} pagine in totale",
+        "destination": "Il PDF verrà salvato nella cartella del lato A.",
+        "reading": "Lettura del PDF…",
+        "merging": "Unione delle pagine…",
+        "saving": "Salvataggio del PDF…",
+        "done": "Completato · {0} pagine",
+        "open_error": "Impossibile aprire {0}",
+        "mismatch": "I due PDF devono avere lo stesso numero di pagine.",
+        "invalid": "Seleziona un PDF valido.",
+        "protected": "«{0}» è protetto. Usa una copia non cifrata.",
+        "empty": "Il PDF non contiene pagine.",
+        "damaged": "Impossibile leggere «{0}». Controlla se è danneggiato.",
+        "permission": "Controlla i permessi di lettura e scrittura e verifica se il file è in uso.",
+        "missing": "File non trovato. Selezionalo di nuovo.",
+        "file_error": "Errore del file. {0}",
+        "failed": "Impossibile elaborare il PDF. Verifica che si apra correttamente."
     }
 }
 
