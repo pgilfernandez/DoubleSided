@@ -3,43 +3,56 @@ name: Compilar DoubleSided
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
-    tags: ['v*']
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Compilar en ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04]
+        include:
+          - os: windows-latest
+            package: dist/DoubleSided.exe
+          - os: macos-latest
+            package: dist/DoubleSided-macOS.zip
+          - os: ubuntu-24.04
+            package: dist/DoubleSided-Linux.tar.gz
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - name: Instalar bibliotecas de Qt en Linux
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0
-      - run: python -m pip install -r requirements-build.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python build.py
+      - name: Instalar y comprobar dependencias
+        run: |
+          python -m pip install -r requirements-build.txt
+          python -m pip check
+      - name: Ejecutar pruebas
+        run: python -m unittest discover -s tests -v
+      - name: Compilar con PyInstaller
+        run: python build.py
       - name: Empaquetar aplicación de macOS
         if: runner.os == 'macOS'
         run: ditto -c -k --keepParent dist/DoubleSided.app dist/DoubleSided-macOS.zip
       - name: Conservar permisos del ejecutable de Linux
         if: runner.os == 'Linux'
         run: tar -czf dist/DoubleSided-Linux.tar.gz -C dist DoubleSided
-      - uses: actions/upload-artifact@v4
+      - name: Guardar paquete descargable
+        uses: actions/upload-artifact@v7
         with:
           name: DoubleSided-${{ runner.os }}-${{ runner.arch }}
           if-no-files-found: error
-          path: |
-            dist/DoubleSided.exe
-            dist/DoubleSided-macOS.zip
-            dist/DoubleSided-Linux.tar.gz
+          path: ${{ matrix.package }}

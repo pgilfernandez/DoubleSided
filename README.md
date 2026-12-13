@@ -61,4 +61,10 @@ python build.py
 
 La aplicación empaquetada incluye Python. En Linux se necesitan las bibliotecas de escritorio que utiliza Qt. Para Ubuntu consulta los paquetes del flujo de compilación. Compila en la distribución más antigua que quieras admitir y para la arquitectura de destino.
 
-En GitHub, abre **Actions → Compilar DoubleSided → Run workflow** o sube cambios a main o master. También se ejecuta con etiquetas que empiezan por v. Cada trabajo prueba el código y genera un artefacto descargable para la arquitectura de su ejecutor. Descomprime el ZIP de macOS o el tar.gz de Linux antes de abrir la aplicación. La compilación no incluye firma con certificado de desarrollador ni notarización de Apple.
+## Compilación automática en GitHub
+
+Cada push a cualquier rama o etiqueta ejecuta las pruebas y compila en Windows, macOS y Linux de forma independiente. También puedes iniciar el flujo desde **Actions → Compilar DoubleSided → Run workflow**.
+
+Para descargar los paquetes, abre [Compilar DoubleSided](https://github.com/pgilfernandez/DoubleSided/actions/workflows/build.yml), selecciona la ejecución correspondiente al commit y busca **Artifacts**. El nombre de cada descarga indica el sistema y la arquitectura. Extrae el ZIP de GitHub y, en macOS o Linux, descomprime también el paquete que contiene.
+
+Los paquetes quedan asociados a la ejecución. El flujo no publica una release ni incluye firma con certificado de desarrollador o notarización de Apple.
