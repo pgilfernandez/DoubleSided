@@ -347,20 +347,13 @@ class Window(QWidget):
             self.message(tr("destination"))
 
     def choose(self, zone, path):
-        other = self.b.path if zone is self.a else self.a.path
         if not path:
             zone.set_file(None, 0)
             self.validate()
             return
 
-        def inspect(progress):
-            pages = page_count(path)
-            if other and path.samefile(other):
-                raise DocumentError(tr("duplicate"))
-            return pages
-
         zone.set_file(None, 0)
-        self.start(inspect, lambda pages: zone.set_file(path, pages), tr("reading"))
+        self.start(lambda _: page_count(path), lambda pages: zone.set_file(path, pages), tr("reading"))
 
     def join(self):
         a, b, reverse = self.a.path, self.b.path, self.reverse.isChecked()

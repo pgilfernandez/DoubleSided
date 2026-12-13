@@ -53,8 +53,6 @@ def save(writer: PdfWriter, source: Path) -> Path:
 
 
 def merge(a: Path, b: Path, reverse=True, progress=None, *, rotate_b=False) -> tuple[Path, int]:
-    if a.samefile(b):
-        raise DocumentError(tr("duplicate"))
     with document(a) as front, document(b) as back:
         size = len(front.pages)
         if size != len(back.pages):

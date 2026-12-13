@@ -16,7 +16,7 @@ Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema.
 
 Para una cara A llamada `Facturas.pdf`, se crea `Facturas_unido.pdf` en la misma carpeta. Si el nombre está ocupado, se añade `_2`, `_3` y así sucesivamente. Los originales se conservan.
 
-Pensado para escaneos. Se copian las páginas sin rasterizarlas. Se rechazan archivos cifrados, vacíos y duplicados por ruta o identidad de archivo. No se garantiza la conservación de firmas digitales, formularios o marcadores. Los PDF grandes pueden requerir bastante memoria.
+Pensado para escaneos. Se copian las páginas sin rasterizarlas. Se rechazan archivos cifrados o vacíos. Puedes utilizar el mismo PDF en ambas caras. No se garantiza la conservación de firmas digitales, formularios o marcadores. Los PDF grandes pueden requerir bastante memoria.
 
 ## Ejecutar desde el código
 

@@ -105,9 +105,15 @@ class MergeTests(unittest.TestCase):
         result, _ = merge(self.a, self.b)
         self.assertEqual(streams(result), [a[0], b[1], a[1], b[0]])
 
+    def test_same_file(self):
+        original = self.a.read_bytes()
+        result, _ = merge(self.a, self.a, rotate_b=True)
+        self.assertEqual(widths(result), [101, 103, 102, 102, 103, 101])
+        with result.open("rb") as stream:
+            self.assertEqual([page.rotation for page in PdfReader(stream).pages], [0, 180] * 3)
+        self.assertEqual(original, self.a.read_bytes())
+
     def test_reject_invalid_pairs(self):
-        with self.assertRaises(DocumentError):
-            merge(self.a, self.a)
         create(self.b, [201])
         with self.assertRaises(DocumentError):
             merge(self.a, self.b)
@@ -209,7 +215,11 @@ class MergeTests(unittest.TestCase):
         drop(window.a, self.a)
         self.assertFalse(window.button.isEnabled())
         drop(window.b, self.a)
+        self.assertEqual(window.b.path, window.a.path)
+        self.assertTrue(window.button.isEnabled())
+        window.b.clear.click()
         self.assertIsNone(window.b.path)
+        self.assertEqual(window.a.path, self.a)
         create(self.b, [201])
         drop(window.b, self.b)
         self.assertFalse(window.button.isEnabled())
