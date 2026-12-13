@@ -4,7 +4,7 @@ Aplicación de escritorio para intercalar las dos pasadas de un escáner de una 
 
 ## Idioma
 
-Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema. Admite español, inglés, chino simplificado, hindi, árabe, francés, bengalí y portugués, incluidas las variantes regionales. Para otros idiomas utiliza el inglés. El nombre de salida conserva el sufijo `_unido` en todos los idiomas.
+Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema. Admite español, inglés, chino simplificado, hindi, árabe, francés, bengalí y portugués, incluidas las variantes regionales. Para otros idiomas utiliza el inglés. El sufijo del archivo sigue el idioma de la interfaz. Por ejemplo, se usa `_unido` en español, `_merged` en inglés y `_fusionné` en francés.
 
 ## Uso
 
@@ -14,7 +14,7 @@ Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema.
 4. Si los reversos están cabeza abajo, marca **Girar 180º**. El giro se aplica solo al resultado y funciona con ambos órdenes. Por defecto está desactivado.
 5. Pulsa **Unir**. Cuando el contador muestre **Terminado**, pulsa **Abrir PDF** para ver el resultado. Puedes consultar la ruta completa dejando el puntero sobre el botón.
 
-Para una cara A llamada `Facturas.pdf`, se crea `Facturas_unido.pdf` en la misma carpeta. Si el nombre está ocupado, se añade `_2`, `_3` y así sucesivamente. Los originales se conservan.
+En español, para una cara A llamada `Facturas.pdf`, se crea `Facturas_unido.pdf` en la misma carpeta. Si el nombre está ocupado, se añade `_2`, `_3` y así sucesivamente. Los originales se conservan.
 
 Pensado para escaneos. Se copian las páginas sin rasterizarlas. Se rechazan archivos cifrados o vacíos. Puedes utilizar el mismo PDF en ambas caras. No se garantiza la conservación de firmas digitales, formularios o marcadores. Los PDF grandes pueden requerir bastante memoria.
 

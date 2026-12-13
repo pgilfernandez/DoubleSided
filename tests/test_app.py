@@ -45,6 +45,19 @@ class MergeTests(unittest.TestCase):
         create(self.a, [101, 102, 103])
         create(self.b, [201, 202, 203])
 
+    def test_localized_output(self):
+        for language in i18n.MESSAGES:
+            with self.subTest(language=language), patch.object(i18n, "LANGUAGE", language):
+                stem = f"{self.a.stem}_{i18n.tr('merged_suffix')}"
+                first, _ = merge(self.a, self.b)
+                second, _ = merge(self.a, self.b)
+                self.assertEqual(first.name, f"{stem}.pdf")
+                self.assertEqual(second.name, f"{stem}_2.pdf")
+        with patch.object(i18n, "LANGUAGE", i18n.language_for("de-DE")):
+            fallback, _ = merge(self.a, self.b)
+            self.assertEqual(fallback.name, f"{self.a.stem}_merged_3.pdf")
+
+    @patch.object(i18n, "LANGUAGE", "es")
     def test_reverse_and_location(self):
         before = [p.read_bytes() for p in (self.a, self.b)]
         result, total = merge(self.a, self.b)
@@ -117,7 +130,7 @@ class MergeTests(unittest.TestCase):
         create(self.b, [201])
         with self.assertRaises(DocumentError):
             merge(self.a, self.b)
-        self.assertFalse(list(self.a.parent.glob("*unido*")))
+        self.assertEqual(list(self.a.parent.glob("*.pdf")), [self.a])
 
     def test_unreadable(self):
         create(self.b, [201], "password")
@@ -134,7 +147,7 @@ class MergeTests(unittest.TestCase):
         with patch.object(PdfWriter, "write", side_effect=PermissionError):
             with self.assertRaises(PermissionError):
                 merge(self.a, self.b)
-        self.assertFalse(list(self.a.parent.glob("*unido*")))
+        self.assertEqual(list(self.a.parent.glob("*.pdf")), [self.a])
 
     def test_drop_zone_hover_and_border(self):
         window = Window()

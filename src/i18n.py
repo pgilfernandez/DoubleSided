@@ -3,6 +3,7 @@ from PySide6.QtCore import QLocale
 
 MESSAGES = {
     "es": {
+        "merged_suffix": "unido",
         "side": "Cara {0}",
         "remove": "Quitar cara {0}",
         "select": "Seleccionar cara {0}",
@@ -33,6 +34,7 @@ MESSAGES = {
         "failed": "No se pudo procesar el PDF. Comprueba que se abre correctamente."
     },
     "en": {
+        "merged_suffix": "merged",
         "side": "Side {0}",
         "remove": "Remove side {0}",
         "select": "Select side {0}",
@@ -63,6 +65,7 @@ MESSAGES = {
         "failed": "Could not process the PDF. Check that it opens correctly."
     },
     "zh": {
+        "merged_suffix": "已合并",
         "side": "{0} 面",
         "remove": "移除 {0} 面",
         "select": "选择 {0} 面",
@@ -93,6 +96,7 @@ MESSAGES = {
         "failed": "无法处理 PDF。请确认文件能正常打开。"
     },
     "hi": {
+        "merged_suffix": "संयुक्त",
         "side": "पक्ष {0}",
         "remove": "पक्ष {0} हटाएँ",
         "select": "पक्ष {0} चुनें",
@@ -123,6 +127,7 @@ MESSAGES = {
         "failed": "PDF संसाधित नहीं हो सकी। जाँचें कि यह खुलती है।"
     },
     "ar": {
+        "merged_suffix": "مدمج",
         "side": "الوجه {0}",
         "remove": "إزالة الوجه {0}",
         "select": "اختيار الوجه {0}",
@@ -153,6 +158,7 @@ MESSAGES = {
         "failed": "تعذّرت معالجة الملف. تأكد من إمكانية فتحه."
     },
     "fr": {
+        "merged_suffix": "fusionné",
         "side": "Face {0}",
         "remove": "Retirer la face {0}",
         "select": "Choisir la face {0}",
@@ -183,6 +189,7 @@ MESSAGES = {
         "failed": "Traitement impossible. Vérifiez que le PDF s’ouvre correctement."
     },
     "bn": {
+        "merged_suffix": "একত্রিত",
         "side": "পিঠ {0}",
         "remove": "পিঠ {0} সরান",
         "select": "পিঠ {0} বেছে নিন",
@@ -213,6 +220,7 @@ MESSAGES = {
         "failed": "PDF প্রক্রিয়া করা যায়নি। এটি খোলে কি না পরীক্ষা করুন।"
     },
     "pt": {
+        "merged_suffix": "unificado",
         "side": "Lado {0}",
         "remove": "Remover lado {0}",
         "select": "Selecionar lado {0}",

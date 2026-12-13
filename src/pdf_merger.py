@@ -36,9 +36,10 @@ def page_count(path: Path) -> int:
 
 
 def save(writer: PdfWriter, source: Path) -> Path:
+    stem = f"{source.stem}_{tr('merged_suffix')}"
     for number in count(1):
         suffix = "" if number == 1 else f"_{number}"
-        target = source.with_name(f"{source.stem}_unido{suffix}.pdf")
+        target = source.with_name(f"{stem}{suffix}.pdf")
         try:
             output = target.open("xb")
         except FileExistsError:
