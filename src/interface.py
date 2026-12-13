@@ -3,9 +3,9 @@ from pathlib import Path
 from i18n import tr
 
 from PySide6.QtCore import Qt, QThread, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPen
+from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
+    QCheckBox, QFileDialog, QHBoxLayout, QLabel,
     QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
@@ -172,7 +172,7 @@ class Window(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("DoubleSided")
-        self.resize(690, 490)
+        self.resize(690, 465)
         self.task = None
         self.setObjectName("window")
         self.setStyleSheet("""
@@ -189,21 +189,11 @@ class Window(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(32, 26, 32, 28)
         layout.setSpacing(10)
-        header = QHBoxLayout()
-        logo = QLabel()
-        logo.setPixmap(QApplication.windowIcon().pixmap(46, 46))
-        header.addWidget(logo)
-        header.addSpacing(4)
-        heading = QVBoxLayout()
-        heading.setSpacing(1)
-        title = QLabel("DoubleSided")
-        title.setStyleSheet("font-size:25px; font-weight:700")
-        heading.addWidget(title)
-        subtitle = QLabel(tr("subtitle"))
-        subtitle.setStyleSheet("color:#56637b")
-        heading.addWidget(subtitle)
-        header.addLayout(heading, 1)
-        layout.addLayout(header)
+        heading = QLabel(tr("subtitle"))
+        heading.setAlignment(Qt.AlignCenter)
+        heading.setWordWrap(True)
+        heading.setStyleSheet("font-size:20px; font-weight:600")
+        layout.addWidget(heading)
         layout.addSpacing(8)
         row = QHBoxLayout()
         row.setSpacing(18)
