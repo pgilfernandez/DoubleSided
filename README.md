@@ -2,6 +2,10 @@
 
 Aplicación de escritorio para intercalar las dos pasadas de un escáner de una sola cara. Los documentos se procesan en el equipo.
 
+## Idioma
+
+Al arrancar, DoubleSided utiliza el idioma principal de la interfaz del sistema. Admite español, inglés, chino simplificado, hindi, árabe, francés, bengalí y portugués, incluidas las variantes regionales. Para otros idiomas utiliza el inglés. El nombre de salida conserva el sufijo `_unido` en todos los idiomas.
+
 ## Uso
 
 1. Arrastra los anversos a **Cara A** y los reversos a **Cara B**. También puedes pulsar cada zona para elegir un archivo. Usa la × para quitarlo.

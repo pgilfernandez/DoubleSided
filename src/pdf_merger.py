@@ -2,6 +2,8 @@ from contextlib import contextmanager
 from itertools import count
 from pathlib import Path
 
+from i18n import tr
+
 from pypdf import PdfReader, PdfWriter
 
 
@@ -14,17 +16,17 @@ def document(path: Path):
     with path.open("rb") as stream:
         try:
             if path.suffix.lower() != ".pdf" or b"%PDF-" not in stream.read(1024):
-                raise DocumentError("Selecciona un archivo PDF válido.")
+                raise DocumentError(tr("invalid"))
             stream.seek(0)
             reader = PdfReader(stream)
             if reader.is_encrypted:
-                raise DocumentError(f"El PDF «{path.name}» está protegido. Usa una copia sin cifrar.")
+                raise DocumentError(tr("protected", path.name))
             if not len(reader.pages):
-                raise DocumentError("El PDF no contiene páginas.")
+                raise DocumentError(tr("empty"))
         except (DocumentError, OSError):
             raise
         except Exception as error:
-            raise DocumentError(f"No se puede leer «{path.name}». Comprueba si está dañado.") from error
+            raise DocumentError(tr("damaged", path.name)) from error
         yield reader
 
 
@@ -52,11 +54,11 @@ def save(writer: PdfWriter, source: Path) -> Path:
 
 def merge(a: Path, b: Path, reverse=True, progress=None, *, rotate_b=False) -> tuple[Path, int]:
     if a.samefile(b):
-        raise DocumentError("Selecciona dos archivos distintos.")
+        raise DocumentError(tr("duplicate"))
     with document(a) as front, document(b) as back:
         size = len(front.pages)
         if size != len(back.pages):
-            raise DocumentError("Los PDF deben tener el mismo número de páginas.")
+            raise DocumentError(tr("mismatch"))
         writer = PdfWriter()
         previous = 0
         for i in range(size):

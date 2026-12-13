@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from i18n import tr
+
 from PySide6.QtCore import Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
@@ -24,13 +26,13 @@ class Task(QThread):
         except DocumentError as exc:
             self.error = str(exc)
         except PermissionError:
-            self.error = "Comprueba los permisos de lectura y escritura y si el archivo está en uso."
+            self.error = tr("permission")
         except FileNotFoundError:
-            self.error = "No se encuentra el archivo. Vuelve a seleccionarlo."
+            self.error = tr("missing")
         except OSError as exc:
-            self.error = f"Error de archivo. {exc.strerror}"
+            self.error = tr("file_error", exc.strerror)
         except Exception:
-            self.error = "No se pudo procesar el PDF. Comprueba que se abre correctamente."
+            self.error = tr("failed")
 
 
 class DropZone(QPushButton):
@@ -66,7 +68,7 @@ class DropZone(QPushButton):
         badge.setAlignment(Qt.AlignCenter)
         layout.addWidget(badge, 0, Qt.AlignCenter)
         layout.addSpacing(6)
-        title = QLabel(f"Cara {side}")
+        title = QLabel(tr("side", side))
         title.setStyleSheet("font-size:21px; font-weight:700")
         layout.addWidget(title, 0, Qt.AlignCenter)
         self.name = QLabel()
@@ -82,14 +84,14 @@ class DropZone(QPushButton):
         self.clear = QPushButton("×", self)
         self.clear.setObjectName("clear")
         self.clear.setFixedSize(28, 28)
-        self.clear.setAccessibleName(f"Quitar cara {side}")
-        self.clear.setToolTip(f"Quitar cara {side}")
+        self.clear.setAccessibleName(tr("remove", side))
+        self.clear.setToolTip(tr("remove", side))
         self.clear.clicked.connect(lambda: self.selected.emit(None))
         self.clicked.connect(self.browse)
         self.set_file(None, 0)
 
     def browse(self):
-        name, _ = QFileDialog.getOpenFileName(self, f"Cara {self.side}", "", "PDF (*.pdf *.PDF)")
+        name, _ = QFileDialog.getOpenFileName(self, tr("side", self.side), "", "PDF (*.pdf *.PDF)")
         if name:
             self.selected.emit(Path(name))
 
@@ -98,15 +100,15 @@ class DropZone(QPushButton):
         self.set_state("loaded", bool(path))
         self.clear.setVisible(bool(path))
         self.setToolTip(str(path) if path else "")
-        self.setAccessibleName(f"Seleccionar cara {self.side}" + (f". {path}" if path else ""))
-        self.detail.setText(("1 página" if pages == 1 else f"{pages} páginas")
-                            if path else "o haz clic para elegirlo")
+        self.setAccessibleName(tr("select", self.side) + (f". {path}" if path else ""))
+        self.detail.setText((tr("single") if pages == 1 else tr("pages", pages))
+                            if path else tr("click"))
         self.refresh_name()
 
     def refresh_name(self):
         self.name.setText(self.name.fontMetrics().elidedText(
             self.path.name, Qt.ElideMiddle, self.width() - 34
-        ) if self.path else "Arrastra un PDF aquí")
+        ) if self.path else tr("drop"))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -174,7 +176,7 @@ class Window(QWidget):
         title = QLabel("DoubleSided")
         title.setStyleSheet("font-size:25px; font-weight:700")
         heading.addWidget(title)
-        subtitle = QLabel("Combina anversos y reversos en un solo PDF.")
+        subtitle = QLabel(tr("subtitle"))
         subtitle.setStyleSheet("color:#56637b")
         heading.addWidget(subtitle)
         header.addLayout(heading, 1)
@@ -188,9 +190,9 @@ class Window(QWidget):
             row.addWidget(zone, 1)
             zone.selected.connect(lambda path, z=zone: self.choose(z, path))
         layout.addLayout(row, 1)
-        self.reverse = QCheckBox("Invertir el orden de las páginas de la cara B")
+        self.reverse = QCheckBox(tr("reverse"))
         self.reverse.setChecked(True)
-        self.rotate_b = QCheckBox("Girar 180° las páginas de la cara B")
+        self.rotate_b = QCheckBox(tr("rotate"))
         options = QVBoxLayout()
         options.setSpacing(6)
         for option in (self.reverse, self.rotate_b):
@@ -203,7 +205,7 @@ class Window(QWidget):
         self.status.setTextFormat(Qt.PlainText)
         self.status.setAlignment(Qt.AlignCenter)
         self.output = None
-        self.open_pdf = QPushButton("Abrir PDF")
+        self.open_pdf = QPushButton(tr("open"))
         self.open_pdf.setCursor(Qt.PointingHandCursor)
         self.open_pdf.setStyleSheet("""
             QPushButton {background:#dcf6e9; color:#086344; border-radius:8px;
@@ -221,7 +223,7 @@ class Window(QWidget):
         self.bar.setTextVisible(False)
         self.bar.hide()
         layout.addWidget(self.bar)
-        self.button = QPushButton("Unir")
+        self.button = QPushButton(tr("merge"))
         self.button.setObjectName("merge")
         self.button.setCursor(Qt.PointingHandCursor)
         self.button.setMinimumHeight(56)
@@ -243,11 +245,11 @@ class Window(QWidget):
         mismatch = ready and a.pages != b.pages
         self.button.setEnabled(ready and not mismatch and not self.task)
         if mismatch:
-            self.message("Los PDF deben tener el mismo número de páginas.", True)
+            self.message(tr("mismatch"), True)
         elif ready:
-            self.message(f"{2 * a.pages} páginas en total")
+            self.message(tr("total", 2 * a.pages))
         else:
-            self.message("El resultado se guardará en la carpeta de la cara A.")
+            self.message(tr("destination"))
 
     def choose(self, zone, path):
         other = self.b.path if zone is self.a else self.a.path
@@ -259,17 +261,17 @@ class Window(QWidget):
         def inspect(progress):
             pages = page_count(path)
             if other and path.samefile(other):
-                raise DocumentError("Selecciona dos archivos distintos.")
+                raise DocumentError(tr("duplicate"))
             return pages
 
         zone.set_file(None, 0)
-        self.start(inspect, lambda pages: zone.set_file(path, pages), "Leyendo PDF…")
+        self.start(inspect, lambda pages: zone.set_file(path, pages), tr("reading"))
 
     def join(self):
         a, b, reverse = self.a.path, self.b.path, self.reverse.isChecked()
         rotate_b = self.rotate_b.isChecked()
         self.start(lambda progress: merge(a, b, reverse, progress, rotate_b=rotate_b),
-                   self.success, "Uniendo páginas…")
+                   self.success, tr("merging"))
 
     def start(self, operation, done, message):
         self.task = Task(operation)
@@ -286,7 +288,7 @@ class Window(QWidget):
         self.bar.setRange(0, 100)
         self.bar.setValue(value)
         if value == 95:
-            self.message("Guardando PDF…")
+            self.message(tr("saving"))
 
     def finish(self):
         task, self.task = self.task, None
@@ -309,11 +311,11 @@ class Window(QWidget):
         path, pages = result
         self.output = path
         self.status.setStyleSheet("color:#08754e; font-weight:600")
-        self.status.setText(f"Terminado · {pages} páginas")
+        self.status.setText(tr("done", pages))
         self.status.setToolTip(str(path))
         self.open_pdf.setToolTip(str(path))
         self.open_pdf.show()
 
     def open_result(self):
         if self.output and not QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output))):
-            self.message(f"No se pudo abrir {self.output}", True)
+            self.message(tr("open_error", self.output), True)

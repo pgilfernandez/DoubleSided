@@ -14,6 +14,7 @@ from PySide6.QtGui import QDragEnterEvent, QDropEvent, QImage, QPainter, QPdfWri
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+import i18n
 from interface import Window
 from pdf_merger import DocumentError, merge, page_count
 
@@ -149,6 +150,19 @@ class MergeTests(unittest.TestCase):
                     self.assertEqual(len(edge) == 1, bool(path))
                 self.assertNotEqual(*backgrounds)
 
+    def test_languages(self):
+        for tag in ("es-MX", "en_US", "pt-BR", "ar-EG", "zh-Hans-CN", "hi-IN", "bn-BD", "fr-CA", "de-DE"):
+            language = i18n.language_for(tag)
+            self.assertEqual(language, "en" if tag == "de-DE" else tag[:2])
+            with patch.object(i18n, "LANGUAGE", language):
+                window = Window()
+                self.assertEqual(window.button.text(), i18n.MESSAGES[language]["merge"])
+                self.assertEqual(i18n.MESSAGES[language].keys(), i18n.MESSAGES["en"].keys())
+                for key, text in i18n.MESSAGES["en"].items():
+                    self.assertEqual("{0}" in text, "123" in i18n.tr(key, 123))
+                window.close()
+
+    @patch.object(i18n, "LANGUAGE", "es")
     def test_window(self):
         window = Window()
         self.addCleanup(window.close)
