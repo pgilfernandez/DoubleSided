@@ -50,18 +50,21 @@ def save(writer: PdfWriter, source: Path) -> Path:
         return target
 
 
-def merge(a: Path, b: Path, reverse=True, progress=None) -> tuple[Path, int]:
+def merge(a: Path, b: Path, reverse=True, progress=None, *, rotate_b=False) -> tuple[Path, int]:
     if a.samefile(b):
         raise DocumentError("Selecciona dos archivos distintos.")
     with document(a) as front, document(b) as back:
         size = len(front.pages)
         if size != len(back.pages):
-            raise DocumentError("Ambos PDF deben tener el mismo número de páginas.")
+            raise DocumentError("Los PDF deben tener el mismo número de páginas.")
         writer = PdfWriter()
         previous = 0
         for i in range(size):
             writer.add_page(front.pages[i])
-            writer.add_page(back.pages[size - 1 - i if reverse else i])
+            verso = back.pages[size - 1 - i if reverse else i]
+            if rotate_b:
+                verso.rotate(180)
+            writer.add_page(verso)
             percent = (i + 1) * 95 // size
             if progress and percent != previous:
                 progress(percent)

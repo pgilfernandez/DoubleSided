@@ -52,6 +52,24 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(widths(result), [101, 203, 102, 202, 103, 201])
         self.assertEqual(before, [p.read_bytes() for p in (self.a, self.b)])
 
+    def test_rotate_only_back(self):
+        writer = PdfWriter()
+        for i, angle in enumerate((0, 90, 180)):
+            writer.add_blank_page(201 + i, 500).rotate(angle)
+        writer.write(str(self.b))
+        original = self.b.read_bytes()
+        for reverse in (True, False):
+            for rotate in (True, False):
+                result, _ = merge(self.a, self.b, reverse, rotate_b=rotate)
+                expected = [180, 270, 0] if rotate else [0, 90, 180]
+                if reverse:
+                    expected.reverse()
+                with result.open("rb") as stream:
+                    angles = [p.rotation % 360 for p in PdfReader(stream).pages]
+                self.assertEqual(angles[::2], [0, 0, 0])
+                self.assertEqual(angles[1::2], expected)
+        self.assertEqual(original, self.b.read_bytes())
+
     def test_forward_and_collision(self):
         first, _ = merge(self.a, self.b)
         second, _ = merge(self.a, self.b, False)
@@ -160,6 +178,8 @@ class MergeTests(unittest.TestCase):
         drop(window.b, self.b)
         self.assertTrue(window.button.isEnabled())
         self.assertTrue(window.reverse.isChecked())
+        self.assertFalse(window.rotate_b.isChecked())
+        window.rotate_b.click()
         self.assertEqual(window.status.text(), "6 páginas en total")
         self.assertFalse(window.open_pdf.isVisible())
         window.button.click()
@@ -167,6 +187,8 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(window.status.text(), "Terminado · 6 páginas")
         self.assertTrue(window.open_pdf.isVisible())
         self.assertEqual(widths(window.output), [101, 203, 102, 202, 103, 201])
+        with window.output.open("rb") as stream:
+            self.assertEqual([p.rotation for p in PdfReader(stream).pages], [0, 180] * 3)
         with patch("interface.QDesktopServices.openUrl") as open_url:
             window.open_pdf.click()
             open_url.assert_called_once_with(QUrl.fromLocalFile(str(window.output)))

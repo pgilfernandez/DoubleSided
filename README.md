@@ -7,7 +7,8 @@ Aplicación de escritorio para intercalar las dos pasadas de un escáner de una 
 1. Arrastra los anversos a **Cara A** y los reversos a **Cara B**. También puedes pulsar cada zona para elegir un archivo. Usa la × para quitarlo.
 2. Comprueba el número de páginas. Si faltan reversos en blanco, vuelve a escanear sin omitir páginas vacías. Ambas pasadas deben tener la misma cantidad de páginas y corresponder a las mismas hojas.
 3. Deja marcada **Invertir el orden de las páginas de la cara B** si el último reverso escaneado corresponde al primer anverso. Con tres hojas se obtiene A1, B3, A2, B2, A3, B1. Desmarca la opción para obtener A1, B1, A2, B2, A3, B3. Esta opción solo cambia el orden, sin girar las páginas.
-4. Pulsa **Unir**. Cuando el contador muestre **Terminado**, pulsa **Abrir PDF** para ver el resultado. Puedes consultar la ruta completa dejando el puntero sobre el botón.
+4. Si los reversos están cabeza abajo, marca **Girar 180° las páginas de la cara B**. El giro se aplica solo al resultado y funciona con ambos órdenes. Por defecto está desactivado.
+5. Pulsa **Unir**. Cuando el contador muestre **Terminado**, pulsa **Abrir PDF** para ver el resultado. Puedes consultar la ruta completa dejando el puntero sobre el botón.
 
 Para una cara A llamada `Facturas.pdf`, se crea `Facturas_unido.pdf` en la misma carpeta. Si el nombre está ocupado, se añade `_2`, `_3` y así sucesivamente. Los originales se conservan.
 

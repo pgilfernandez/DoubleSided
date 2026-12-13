@@ -98,7 +98,7 @@ class DropZone(QPushButton):
         self.set_state("loaded", bool(path))
         self.clear.setVisible(bool(path))
         self.setToolTip(str(path) if path else "")
-        self.setAccessibleName(f"Seleccionar cara {self.side}. {path or 'Sin PDF'}")
+        self.setAccessibleName(f"Seleccionar cara {self.side}" + (f". {path}" if path else ""))
         self.detail.setText(("1 página" if pages == 1 else f"{pages} páginas")
                             if path else "o haz clic para elegirlo")
         self.refresh_name()
@@ -147,7 +147,7 @@ class Window(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("DoubleSided")
-        self.resize(690, 510)
+        self.resize(690, 540)
         self.task = None
         self.setObjectName("window")
         self.setStyleSheet("""
@@ -190,9 +190,15 @@ class Window(QWidget):
         layout.addLayout(row, 1)
         self.reverse = QCheckBox("Invertir el orden de las páginas de la cara B")
         self.reverse.setChecked(True)
-        self.reverse.setCursor(Qt.PointingHandCursor)
-        self.reverse.toggled.connect(lambda: self.validate())
-        layout.addWidget(self.reverse, 0, Qt.AlignCenter)
+        self.rotate_b = QCheckBox("Girar 180° las páginas de la cara B")
+        options = QVBoxLayout()
+        options.setSpacing(6)
+        for option in (self.reverse, self.rotate_b):
+            option.setCursor(Qt.PointingHandCursor)
+            option.toggled.connect(self.validate)
+            options.addWidget(option)
+        layout.addLayout(options)
+        layout.setAlignment(options, Qt.AlignHCenter)
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setAlignment(Qt.AlignCenter)
@@ -261,7 +267,9 @@ class Window(QWidget):
 
     def join(self):
         a, b, reverse = self.a.path, self.b.path, self.reverse.isChecked()
-        self.start(lambda progress: merge(a, b, reverse, progress), self.success, "Uniendo páginas…")
+        rotate_b = self.rotate_b.isChecked()
+        self.start(lambda progress: merge(a, b, reverse, progress, rotate_b=rotate_b),
+                   self.success, "Uniendo páginas…")
 
     def start(self, operation, done, message):
         self.task = Task(operation)
