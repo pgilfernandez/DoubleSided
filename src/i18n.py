@@ -280,6 +280,37 @@ MESSAGES = {
         "missing": "File non trovato. Selezionalo di nuovo.",
         "file_error": "Errore del file. {0}",
         "failed": "Impossibile elaborare il PDF. Verifica che si apra correttamente."
+    },
+    "de": {
+        "merged_suffix": "zusammengeführt",
+        "side": "Seite {0}",
+        "remove": "Seite {0} entfernen",
+        "select": "Seite {0} auswählen",
+        "single": "1 Seite",
+        "pages": "{0} Seiten",
+        "click": "oder zum Auswählen klicken",
+        "drop": "PDF hier ablegen",
+        "subtitle": "Vorder- und Rückseiten in einer PDF zusammenführen",
+        "reverse": "Reihenfolge umkehren",
+        "rotate": "Um 180° drehen",
+        "open": "PDF öffnen",
+        "merge": "Zusammenführen",
+        "total": "Insgesamt {0} Seiten",
+        "destination": "Die PDF wird im Ordner von Seite A gespeichert.",
+        "reading": "PDF wird gelesen…",
+        "merging": "Seiten werden zusammengeführt…",
+        "saving": "PDF wird gespeichert…",
+        "done": "Fertig · {0} Seiten",
+        "open_error": "{0} konnte nicht geöffnet werden.",
+        "mismatch": "Beide PDF-Dateien müssen gleich viele Seiten haben.",
+        "invalid": "Wähle eine gültige PDF-Datei aus.",
+        "protected": "„{0}“ ist geschützt. Verwende eine unverschlüsselte Kopie.",
+        "empty": "Die PDF enthält keine Seiten.",
+        "damaged": "„{0}“ konnte nicht gelesen werden. Prüfe, ob die Datei beschädigt ist.",
+        "permission": "Prüfe die Lese- und Schreibrechte und ob die Datei gerade verwendet wird.",
+        "missing": "Datei nicht gefunden. Wähle sie erneut aus.",
+        "file_error": "Dateifehler. {0}",
+        "failed": "Die PDF konnte nicht verarbeitet werden. Prüfe, ob sie sich öffnen lässt."
     }
 }
 

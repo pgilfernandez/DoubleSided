@@ -53,7 +53,7 @@ class MergeTests(unittest.TestCase):
                 second, _ = merge(self.a, self.b)
                 self.assertEqual(first.name, f"{stem}.pdf")
                 self.assertEqual(second.name, f"{stem}_2.pdf")
-        with patch.object(i18n, "LANGUAGE", i18n.language_for("de-DE")):
+        with patch.object(i18n, "LANGUAGE", i18n.language_for("ja-JP")):
             fallback, _ = merge(self.a, self.b)
             self.assertEqual(fallback.name, f"{self.a.stem}_merged_3.pdf")
 
@@ -210,9 +210,9 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(window.a.stack.lift, 0)
 
     def test_languages(self):
-        for tag in ("es-MX", "en_US", "pt-BR", "pt-PT", "it-IT", "it-CH", "ar-EG", "zh-Hans-CN", "hi-IN", "bn-BD", "fr-CA", "de-DE"):
+        for tag in ("es-MX", "en_US", "pt-BR", "pt-PT", "it-IT", "it-CH", "ar-EG", "zh-Hans-CN", "hi-IN", "bn-BD", "fr-CA", "de-DE", "de-AT", "ja-JP"):
             language = i18n.language_for(tag)
-            self.assertEqual(language, "en" if tag == "de-DE" else tag[:2])
+            self.assertEqual(language, "en" if tag == "ja-JP" else tag[:2])
             with patch.object(i18n, "LANGUAGE", language):
                 window = Window()
                 self.assertEqual(window.button.text(), i18n.MESSAGES[language]["merge"])
