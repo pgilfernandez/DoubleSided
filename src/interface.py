@@ -5,7 +5,7 @@ from i18n import tr
 from PySide6.QtCore import Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QHBoxLayout, QLabel,
+    QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
     QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
@@ -39,7 +39,7 @@ class Switch(QCheckBox):
     def __init__(self, label):
         super().__init__(label)
         self.setStyleSheet("""
-            QCheckBox {spacing:10px; padding:3px; background:transparent; color:#b32468}
+            QCheckBox {spacing:10px; padding:3px; background:transparent}
             QCheckBox::indicator {width:38px; height:22px; background:transparent; border:none}
         """)
         self.setMinimumHeight(30)
@@ -67,32 +67,21 @@ class Switch(QCheckBox):
 class DropZone(QPushButton):
     selected = Signal(object)
 
-    def __init__(self, side, color, background, border, hover):
+    def __init__(self, side):
         super().__init__()
         self.side = side
         self.path = None
         self.pages = 0
         self.setAcceptDrops(True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumSize(250, 220)
+        self.setMinimumSize(265, 300)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        self.setStyleSheet(f"""
-            DropZone {{border: 2px dashed {border}; border-radius: 16px; background: {background}}}
-            DropZone[loaded="true"] {{border-style: solid}}
-            DropZone:hover, DropZone[over="true"] {{
-                border-color: {color}; background: {hover};
-            }}
-            DropZone[keyFocus="true"] {{border-color: {color}; border-width: 3px}}
-            QPushButton#clear {{background: white; color: #42516b; border-radius: 13px;
-                          font-size: 19px; border: 1px solid {border}}}
-            QPushButton#clear:hover, QPushButton#clear:focus {{border-color: {color}; color: {color}}}
-        """)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(6)
         layout.addStretch()
         title = QLabel(tr("side", side))
-        title.setStyleSheet(f"color:{color}; font-size:26px; font-weight:700")
+        title.setObjectName("side")
         layout.addWidget(title, 0, Qt.AlignCenter)
         self.name = QLabel()
         self.name.setTextFormat(Qt.PlainText)
@@ -101,7 +90,7 @@ class DropZone(QPushButton):
         self.name.setStyleSheet("font-weight:600")
         layout.addWidget(self.name)
         self.detail = QLabel()
-        self.detail.setStyleSheet(f"color:{color}")
+        self.detail.setObjectName("detail")
         layout.addWidget(self.detail, 0, Qt.AlignCenter)
         layout.addStretch()
         self.clear = QPushButton("×", self)
@@ -172,20 +161,9 @@ class Window(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("DoubleSided")
-        self.resize(690, 465)
+        self.resize(790, 558)
         self.task = None
         self.setObjectName("window")
-        self.setStyleSheet("""
-            #window {background:white}
-            #window QLabel, #window QCheckBox {color:#192749; font-size:15px}
-            #window QLabel {background:transparent}
-            QPushButton#merge {background:#3758df; border:none; border-radius:12px;
-                               color:white; font-size:21px; font-weight:700}
-            QPushButton#merge:hover, QPushButton#merge:focus {background:#2445c6}
-            QPushButton#merge:disabled {background:#dde4f5; color:#526385}
-            QProgressBar {background:#e2e8fa; border:none; border-radius:3px}
-            QProgressBar::chunk {background:#3758df; border-radius:3px}
-        """)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(32, 26, 32, 28)
         layout.setSpacing(10)
@@ -197,8 +175,8 @@ class Window(QWidget):
         layout.addSpacing(8)
         row = QHBoxLayout()
         row.setSpacing(18)
-        self.a = DropZone("A", "#08754e", "#f1fbf6", "#78caa4", "#dcf6e9")
-        self.b = DropZone("B", "#b32468", "#fff3f8", "#ec91bb", "#ffe1ef")
+        self.a = DropZone("A")
+        self.b = DropZone("B")
         for zone in (self.a, self.b):
             row.addWidget(zone, 1)
             zone.selected.connect(lambda path, z=zone: self.choose(z, path))
@@ -216,16 +194,13 @@ class Window(QWidget):
         self.b.layout().setAlignment(options, Qt.AlignHCenter)
         self.a.layout().addSpacing(options.sizeHint().height() + self.b.layout().spacing())
         self.status = QLabel()
+        self.status.setObjectName("status")
         self.status.setTextFormat(Qt.PlainText)
         self.status.setAlignment(Qt.AlignCenter)
         self.output = None
         self.open_pdf = QPushButton(tr("open"))
         self.open_pdf.setCursor(Qt.PointingHandCursor)
-        self.open_pdf.setStyleSheet("""
-            QPushButton {background:#dcf6e9; color:#086344; border-radius:8px;
-                         padding:7px 14px; font-size:14px; font-weight:600}
-            QPushButton:hover, QPushButton:focus {background:#bcedd6}
-        """)
+        self.open_pdf.setObjectName("open")
         self.open_pdf.clicked.connect(self.open_result)
         feedback = QHBoxLayout()
         feedback.setAlignment(Qt.AlignCenter)
@@ -243,15 +218,64 @@ class Window(QWidget):
         self.button.setMinimumHeight(56)
         self.button.clicked.connect(self.join)
         layout.addWidget(self.button)
+        self.hints = QApplication.styleHints()
+        self.hints.colorSchemeChanged.connect(self.apply_theme)
+        self.apply_theme(self.hints.colorScheme())
         self.validate()
+
+    def apply_theme(self, scheme):
+        dark = scheme == Qt.ColorScheme.Dark
+        ink, muted = ("#ffffff", "#dfd9f6") if dark else ("#211838", "#504668")
+        top, bottom = ("#472177", "#110c29") if dark else ("#ede6ff", "#fffaff")
+        disabled = "#3e335b" if dark else "#dfd8ef"
+        self.setStyleSheet(f"""
+            #window {{background:qlineargradient(x1:0,y1:0,x2:0.22,y2:1,stop:0 {top},stop:1 {bottom})}}
+            QLabel, QCheckBox {{color:{ink}; font-size:15px; background:transparent}}
+            QLabel#status {{color:{muted}}}
+            QLabel#status[state="error"] {{color:{'#ffb5be' if dark else '#a51c36'}}}
+            QLabel#status[state="done"] {{color:{'#63f4c8' if dark else '#006849'}; font-weight:600}}
+            QPushButton#merge {{border:1px solid #aa81ef; border-radius:27px;
+                background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #7037de,stop:1 #b51a80);
+                color:white; font-size:21px; font-weight:700}}
+            QPushButton#merge:hover, QPushButton#merge:focus {{background:#7838cc; border:2px solid {ink}}}
+            QPushButton#merge:disabled {{background:{disabled}; color:{muted}; border:1px solid #937fae}}
+            QPushButton#open {{background:#d2f9eb; color:#06543e; border-radius:14px;
+                padding:7px 16px; font-size:14px; font-weight:600}}
+            QPushButton#open:hover, QPushButton#open:focus {{background:#92efcd}}
+            QProgressBar {{background:{disabled}; border:none; border-radius:3px}}
+            QProgressBar::chunk {{background:#b175fb; border-radius:3px}}
+        """)
+        for zone, color, tint in (
+            (self.a, "#63f4c8" if dark else "#007354", "57,220,170"),
+            (self.b, "#ff9ed2" if dark else "#aa1761", "255,115,184"),
+        ):
+            zone.setStyleSheet(f"""
+                DropZone {{border:3px dashed {color}; border-radius:24px;
+                    background:qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                    stop:0 rgba({tint},45),stop:1 rgba(255,255,255,{18 if dark else 175}))}}
+                DropZone[loaded="true"] {{border-style:solid}}
+                DropZone:hover, DropZone[over="true"] {{background:rgba({tint},62)}}
+                DropZone[keyFocus="true"] {{border-color:{ink}}}
+                QLabel#side {{color:{color}; font-size:24px; font-weight:700}}
+                QLabel#detail {{color:{muted}}}
+                QCheckBox {{color:{color}}}
+                QPushButton#clear {{background:transparent; color:{ink}; font-size:20px;
+                    border:1px solid {color}; border-radius:14px}}
+                QPushButton#clear:hover, QPushButton#clear:focus {{background:rgba({tint},85)}}
+            """)
+
+    def set_status(self, text, state):
+        self.status.setProperty("state", state)
+        self.status.style().unpolish(self.status)
+        self.status.style().polish(self.status)
+        self.status.setText(text)
 
     def message(self, text, error=False):
         self.output = None
         self.open_pdf.hide()
         self.status.setToolTip("")
         self.status.setWordWrap(error)
-        self.status.setStyleSheet("color:#b32929" if error else "color:#56637b")
-        self.status.setText(text)
+        self.set_status(text, "error" if error else "normal")
 
     def validate(self):
         a, b = self.a, self.b
@@ -324,8 +348,7 @@ class Window(QWidget):
     def success(self, result):
         path, pages = result
         self.output = path
-        self.status.setStyleSheet("color:#08754e; font-weight:600")
-        self.status.setText(tr("done", pages))
+        self.set_status(tr("done", pages), "done")
         self.status.setToolTip(str(path))
         self.open_pdf.setToolTip(str(path))
         self.open_pdf.show()
