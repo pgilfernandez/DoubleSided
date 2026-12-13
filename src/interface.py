@@ -63,7 +63,7 @@ class DropZone(QPushButton):
         layout.setSpacing(6)
         layout.addStretch()
         title = QLabel(tr("side", side))
-        title.setStyleSheet("font-size:21px; font-weight:700")
+        title.setStyleSheet(f"color:{color}; font-size:26px; font-weight:700")
         layout.addWidget(title, 0, Qt.AlignCenter)
         self.name = QLabel()
         self.name.setTextFormat(Qt.PlainText)
