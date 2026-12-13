@@ -156,6 +156,21 @@ class MergeTests(unittest.TestCase):
                     self.assertEqual(len(edge) == 1, bool(path))
                 self.assertNotEqual(*backgrounds)
 
+    def test_background_has_distinct_violet_and_magenta_lights(self):
+        window = Window()
+        self.addCleanup(window.close)
+        for scheme in (Qt.ColorScheme.Light, Qt.ColorScheme.Dark):
+            window.apply_theme(scheme)
+            for width in (790, 1060):
+                window.resize(width, 558)
+                image = window.grab().toImage()
+                y = image.height() // 16
+                left = image.pixelColor(image.width() // 16, y)
+                right = image.pixelColor(image.width() * 15 // 16, y)
+                self.assertTrue(240 <= left.hue() <= 275)
+                self.assertTrue(285 <= right.hue() <= 340)
+                self.assertGreater(min(left.saturation(), right.saturation()), 65)
+
     def test_theme_and_width(self):
         window = Window()
         self.addCleanup(window.close)

@@ -4,7 +4,10 @@ from artwork import Stack, Interleave, animate, reduced_motion
 from i18n import tr
 
 from PySide6.QtCore import QSize, Qt, QThread, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtGui import (
+    QColor, QDesktopServices, QIcon, QLinearGradient, QPainter, QPen, QPixmap,
+    QRadialGradient,
+)
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
     QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
@@ -272,13 +275,38 @@ class Window(QWidget):
         self.apply_theme(self.hints.colorScheme())
         self.validate()
 
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.scale(self.width() / 800, self.height() / 550)
+        base = QLinearGradient(0, 0, 100, 550)
+        base.setColorAt(0, QColor("#352164" if self.dark else "#d2c2ff"))
+        base.setColorAt(1, QColor("#100c29" if self.dark else "#fffbff"))
+        painter.fillRect(0, 0, 800, 550, base)
+
+        # Coordinates follow the original 800 × 550 design.
+        def glow(x, y, radius, color):
+            light = QRadialGradient(x, y, radius)
+            tint = QColor(color)
+            light.setColorAt(0, tint)
+            tint.setAlpha(0)
+            light.setColorAt(1, tint)
+            painter.fillRect(0, 0, 800, 550, light)
+
+        glow(40, 70, 420, "#98462bbb" if self.dark else "#958863ff")
+        glow(710, 80, 440, "#967c176f" if self.dark else "#a5ff76c1")
+        left, right = (590, 210) if self.isRightToLeft() else (210, 590)
+        glow(left, 182, 180, "#480ba88c" if self.dark else "#af53ffd2")
+        glow(right, 182, 180, "#48ed398e" if self.dark else "#85ff68ac")
+        if self.button.isEnabled():
+            glow(400, 510, 190, "#85783aed" if self.dark else "#688c52ff")
+
     def apply_theme(self, scheme):
         dark = scheme == Qt.ColorScheme.Dark
+        self.dark = dark
+        self.update()
         ink, muted = ("#ffffff", "#dfd9f6") if dark else ("#211838", "#504668")
-        top, bottom = ("#472177", "#110c29") if dark else ("#ede6ff", "#fffaff")
         disabled = "#3e335b" if dark else "#dfd8ef"
         self.setStyleSheet(f"""
-            #window {{background:qlineargradient(x1:0,y1:0,x2:0.22,y2:1,stop:0 {top},stop:1 {bottom})}}
             QLabel, QCheckBox {{color:{ink}; font-size:15px; background:transparent}}
             QLabel#status {{color:{muted}}}
             QLabel#status[state="error"] {{color:{'#ffb5be' if dark else '#a51c36'}}}
@@ -302,7 +330,7 @@ class Window(QWidget):
             zone.setStyleSheet(f"""
                 DropZone {{border:3px dashed {color}; border-radius:24px;
                     background:qlineargradient(x1:0,y1:0,x2:0,y2:1,
-                    stop:0 rgba({tint},45),stop:1 rgba(255,255,255,{18 if dark else 175}))}}
+                    stop:0 rgba(255,255,255,{35 if dark else 148}),stop:1 rgba(255,255,255,{12 if dark else 192}))}}
                 DropZone[loaded="true"] {{border-style:solid}}
                 DropZone:hover, DropZone[over="true"] {{background:rgba({tint},62)}}
                 DropZone[keyFocus="true"] {{border-color:{ink}}}
@@ -341,6 +369,7 @@ class Window(QWidget):
         mismatch = ready and a.pages != b.pages
         enabled = ready and not mismatch and not self.task
         self.button.setEnabled(enabled)
+        self.update()
         if enabled != self.glow.isEnabled():
             self.illuminate.stop()
             self.glow.setEnabled(enabled)
