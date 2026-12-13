@@ -10,6 +10,8 @@ def build():
         "--noconfirm", "--windowed", "--name=DoubleSided",
         "--onedir" if sys.platform == "darwin" else "--onefile",
         "--add-data=src/icon.png:.",
+        "--add-data=src/x.svg:.",
+        "--add-data=src/LICENSE-lucide.txt:.",
     ]
     if icon:
         options.append(f"--icon={icon}")

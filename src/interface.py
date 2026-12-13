@@ -3,14 +3,21 @@ from pathlib import Path
 from artwork import Stack, Interleave, animate, reduced_motion
 from i18n import tr
 
-from PySide6.QtCore import Qt, QThread, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
+from PySide6.QtCore import QSize, Qt, QThread, QUrl, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
     QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from pdf_merger import DocumentError, merge, page_count
+
+
+def remove_icon(color):
+    svg = Path(__file__).with_name("x.svg").read_bytes()
+    image = QPixmap()
+    image.loadFromData(svg.replace(b"currentColor", color.encode()), "SVG")
+    return QIcon(image)
 
 
 class Task(QThread):
@@ -113,9 +120,10 @@ class DropZone(QPushButton):
         self.detail.setObjectName("detail")
         layout.addWidget(self.detail, 0, Qt.AlignCenter)
         layout.addStretch()
-        self.clear = QPushButton("×", self)
+        self.clear = QPushButton(self)
         self.clear.setObjectName("clear")
-        self.clear.setFixedSize(28, 28)
+        self.clear.setFixedSize(36, 36)
+        self.clear.setIconSize(QSize(24, 24))
         self.clear.setAccessibleName(tr("remove", side))
         self.clear.setToolTip(tr("remove", side))
         self.clear.clicked.connect(lambda: self.selected.emit(None))
@@ -152,7 +160,7 @@ class DropZone(QPushButton):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.clear.move(self.width() - 42, 14)
+        self.clear.move(self.width() - 48, 12)
         self.refresh_name()
 
     def focusInEvent(self, event):
@@ -290,6 +298,7 @@ class Window(QWidget):
             (self.a, "#63f4c8" if dark else "#007354", "57,220,170"),
             (self.b, "#ff9ed2" if dark else "#aa1761", "255,115,184"),
         ):
+            zone.clear.setIcon(remove_icon(color))
             zone.setStyleSheet(f"""
                 DropZone {{border:3px dashed {color}; border-radius:24px;
                     background:qlineargradient(x1:0,y1:0,x2:0,y2:1,
@@ -300,9 +309,9 @@ class Window(QWidget):
                 QLabel#side {{color:{color}; font-size:24px; font-weight:700}}
                 QLabel#detail {{color:{muted}}}
                 QCheckBox {{color:{color}}}
-                QPushButton#clear {{background:transparent; color:{ink}; font-size:20px;
-                    border:1px solid {color}; border-radius:14px}}
-                QPushButton#clear:hover, QPushButton#clear:focus {{background:rgba({tint},85)}}
+                QPushButton#clear {{background:transparent; border:none; border-radius:18px}}
+                QPushButton#clear:hover, QPushButton#clear:focus {{background:rgba({tint},78)}}
+                QPushButton#clear:pressed {{background:rgba({tint},110)}}
             """)
 
     def set_glow(self, alpha):
