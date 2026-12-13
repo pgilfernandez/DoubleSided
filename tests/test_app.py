@@ -206,7 +206,7 @@ class MergeTests(unittest.TestCase):
         self.assertFalse(window.open_pdf.isVisible())
         window.button.click()
         wait()
-        self.assertEqual(window.status.text(), "Terminado · 6 páginas")
+        self.assertEqual(window.status.text(), "✓  Terminado · 6 páginas")
         self.assertTrue(window.open_pdf.isVisible())
         self.assertEqual(widths(window.output), [101, 203, 102, 202, 103, 201])
         with window.output.open("rb") as stream:

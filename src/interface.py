@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel,
-    QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
+    QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from pdf_merger import DocumentError, merge, page_count
@@ -248,6 +248,16 @@ class Window(QWidget):
         self.button.setMinimumHeight(56)
         self.button.clicked.connect(self.join)
         layout.addWidget(self.button)
+        self.glow = QGraphicsDropShadowEffect(self.button)
+        self.glow.setOffset(0, 3)
+        self.glow.setBlurRadius(25)
+        self.glow.setEnabled(False)
+        self.button.setGraphicsEffect(self.glow)
+        self.illuminate = animate(self, 0, 155, 320, self.set_glow)
+        self.fade = QGraphicsOpacityEffect(self.status)
+        self.fade.setEnabled(False)
+        self.status.setGraphicsEffect(self.fade)
+        self.confirm = animate(self, 0.3, 1, 260, self.fade.setOpacity)
         self.interleave = Interleave(self)
         self.hints = QApplication.styleHints()
         self.hints.colorSchemeChanged.connect(self.apply_theme)
@@ -295,7 +305,15 @@ class Window(QWidget):
                 QPushButton#clear:hover, QPushButton#clear:focus {{background:rgba({tint},85)}}
             """)
 
+    def set_glow(self, alpha):
+        self.glow.setColor(QColor(160, 68, 242, round(alpha)))
+
     def set_status(self, text, state):
+        self.confirm.stop()
+        self.fade.setEnabled(state == "done" and not reduced_motion())
+        if self.fade.isEnabled():
+            self.fade.setOpacity(0.3)
+            self.confirm.start()
         self.status.setProperty("state", state)
         self.status.style().unpolish(self.status)
         self.status.style().polish(self.status)
@@ -312,7 +330,15 @@ class Window(QWidget):
         a, b = self.a, self.b
         ready = bool(a.path and b.path)
         mismatch = ready and a.pages != b.pages
-        self.button.setEnabled(ready and not mismatch and not self.task)
+        enabled = ready and not mismatch and not self.task
+        self.button.setEnabled(enabled)
+        if enabled != self.glow.isEnabled():
+            self.illuminate.stop()
+            self.glow.setEnabled(enabled)
+            if enabled:
+                self.set_glow(155 if reduced_motion() else 0)
+                if not reduced_motion():
+                    self.illuminate.start()
         if mismatch:
             self.message(tr("mismatch"), True)
         elif ready:
@@ -381,7 +407,7 @@ class Window(QWidget):
     def success(self, result):
         path, pages = result
         self.output = path
-        self.set_status(tr("done", pages), "done")
+        self.set_status("✓  " + tr("done", pages), "done")
         self.status.setToolTip(str(path))
         self.open_pdf.setToolTip(str(path))
         self.open_pdf.show()
