@@ -44,6 +44,22 @@ class Switch(QCheckBox):
             QCheckBox::indicator {width:38px; height:22px; background:transparent; border:none}
         """)
         self.setMinimumHeight(30)
+        self.position = 0.0
+        self.slide = animate(self, 0, 1, 150, self.move_thumb)
+        self.toggled.connect(self.toggle_thumb)
+
+    def move_thumb(self, value):
+        self.position = value
+        self.update()
+
+    def toggle_thumb(self, checked):
+        self.slide.stop()
+        if not self.isVisible() or reduced_motion():
+            self.move_thumb(float(checked))
+            return
+        self.slide.setStartValue(self.position)
+        self.slide.setEndValue(float(checked))
+        self.slide.start()
 
     def hitButton(self, pos):
         return self.rect().contains(pos)
@@ -62,7 +78,8 @@ class Switch(QCheckBox):
         painter.setBrush(color.darker(115) if self.underMouse() else color)
         painter.drawRoundedRect(0, 0, 38, 22, 11, 11)
         painter.setBrush(Qt.white)
-        painter.drawEllipse(19 if self.isChecked() != self.isRightToLeft() else 3, 3, 16, 16)
+        ratio = 1 - self.position if self.isRightToLeft() else self.position
+        painter.drawEllipse(3 + round(16 * ratio), 3, 16, 16)
 
 
 class DropZone(QPushButton):
