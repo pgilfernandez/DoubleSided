@@ -65,6 +65,15 @@ La aplicación empaquetada incluye Python. En Linux se necesitan las bibliotecas
 
 Cada push a cualquier rama o etiqueta ejecuta las pruebas y compila en Windows, macOS y Linux de forma independiente. También puedes iniciar el flujo desde **Actions → Compilar DoubleSided → Run workflow**.
 
-Para descargar los paquetes, abre [Compilar DoubleSided](https://github.com/pgilfernandez/DoubleSided/actions/workflows/build.yml), selecciona la ejecución correspondiente al commit y busca **Artifacts**. El nombre de cada descarga indica el sistema y la arquitectura. Extrae el ZIP de GitHub y, en macOS o Linux, descomprime también el paquete que contiene.
+Para descargar los paquetes, abre [Compilar DoubleSided](https://github.com/pgilfernandez/DoubleSided/actions/workflows/build.yml), selecciona la ejecución correspondiente al commit y busca **Artifacts**. Extrae el ZIP de GitHub y, en macOS o Linux, descomprime también el paquete que contiene.
+
+En Mac, consulta **Acerca de este Mac** para elegir la descarga.
+
+| Procesador | Artefacto | Paquete |
+| --- | --- | --- |
+| Apple Silicon | DoubleSided-macOS-ARM64 | DoubleSided-macOS.zip |
+| Intel | DoubleSided-macOS-X64 | DoubleSided-macOS-Intel.zip |
+
+La versión Intel usa PySide6 6.9.3 y tiene como objetivo macOS 12.0 Monterey. El flujo compila en macOS 15 Intel y comprueba la arquitectura y la versión mínima declarada por los binarios. La ejecución en Monterey se debe verificar en ese sistema.
 
 Los paquetes quedan asociados a la ejecución. El flujo no publica una release ni incluye firma con certificado de desarrollador o notarización de Apple.

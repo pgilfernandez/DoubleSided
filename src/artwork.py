@@ -1,10 +1,16 @@
-from PySide6.QtCore import QEasingCurve, Qt, QVariantAnimation
+from pathlib import Path
+
+from PySide6.QtCore import QEasingCurve, QSettings, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QWidget
 
 
 def reduced_motion():
     hints = QApplication.styleHints()
+    if not hasattr(hints, "accessibility"):
+        # Qt 6.9 on Monterey predates QAccessibilityHints.
+        preferences = Path.home() / "Library/Preferences/com.apple.universalaccess.plist"
+        return QSettings(str(preferences), QSettings.NativeFormat).value("reduceMotion", False, bool)
     accessibility = hints.accessibility()
     return accessibility.motionPreference().name == "ReducedMotion"
 

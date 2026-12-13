@@ -223,7 +223,11 @@ class MergeTests(unittest.TestCase):
             mime = QMimeData()
             mime.setUrls([QUrl.fromLocalFile(str(path))])
             args = Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier
-            app.sendEvent(zone, QDragEnterEvent(QPointF(10, 10), *args))
+            try:
+                enter = QDragEnterEvent(QPointF(10, 10), *args)
+            except TypeError:  # Qt 6.9 accepts integer positions only.
+                enter = QDragEnterEvent(QPoint(10, 10), *args)
+            app.sendEvent(zone, enter)
             app.sendEvent(zone, QDropEvent(QPointF(10, 10), *args))
             wait()
 

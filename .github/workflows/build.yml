@@ -19,10 +19,15 @@ jobs:
             package: dist/DoubleSided.exe
           - os: macos-latest
             package: dist/DoubleSided-macOS.zip
+          - os: macos-15-intel
+            package: dist/DoubleSided-macOS-Intel.zip
           - os: ubuntu-24.04
             package: dist/DoubleSided-Linux.tar.gz
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Configurar macOS Monterey para Intel
+        if: matrix.os == 'macos-15-intel'
+        run: echo "MACOSX_DEPLOYMENT_TARGET=12.0" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -44,9 +49,12 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compilar con PyInstaller
         run: python build.py
+      - name: Verificar arquitectura y versión mínima de macOS Intel
+        if: matrix.os == 'macos-15-intel'
+        run: python scripts/check_monterey.py
       - name: Empaquetar aplicación de macOS
         if: runner.os == 'macOS'
-        run: ditto -c -k --keepParent dist/DoubleSided.app dist/DoubleSided-macOS.zip
+        run: ditto -c -k --keepParent dist/DoubleSided.app "${{ matrix.package }}"
       - name: Conservar permisos del ejecutable de Linux
         if: runner.os == 'Linux'
         run: tar -czf dist/DoubleSided-Linux.tar.gz -C dist DoubleSided
